@@ -47,7 +47,7 @@ Four effects explain most of the gap. None of them is the interpreter.
 
 ## The AGENTS.md parse rule
 
-`AGENTS.md` tells the agent not to generate Python or shell programs for data work. The `sci-nopy` profile removes that one rule. The effect depends on the task:
+`AGENTS.md` (now [guidance.md](../guidance.md)) tells the agent not to generate Python or shell programs for data work. The `sci-nopy` profile removes that one rule. The effect depends on the task:
 
 - On the base suite, DeepSeek with the rule removed cost 0.79× sci and was cheaper in 28 of 39 pairs, at the same pass rate.
 - On the base suite, Opus with the rule removed cost 0.97× sci, and 0.98× on the five parsing-heavy tasks. The rule makes no measurable difference there.

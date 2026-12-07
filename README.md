@@ -10,7 +10,7 @@ QuickJS sandbox, calls Pi's tools, and prints only what it needs.
                                (search/files "*.cljs" {:path "src"})]))]
   (text {:parent (:description (first (:items log)))
          :cljs (:items files)}))
-;; {:parent "Add fs/glob\n", :cljs ["pi/commands.cljs" "pi/library.cljs" "pi/sci.cljs"]}
+;; {:parent "...", :cljs ["pi/commands.cljs" "pi/library.cljs" "pi/sci.cljs"]}
 ```
 
 Pi still runs every tool, applies its guards and hooks, and counts tokens.
