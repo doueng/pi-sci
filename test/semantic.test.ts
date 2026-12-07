@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { guixDomain } from "../src/builds.ts";
@@ -10,7 +10,6 @@ import { collection } from "../src/operations.ts";
 import { data, harness, output } from "./harness.ts";
 import { PNG } from "./provider.ts";
 
-const root = resolve(fileURLToPath(new URL("../../../..", import.meta.url)));
 test("Jujutsu reads return typed JSON and mutations expose their operation to hooks", async () => {
 	const calls: Record<string, unknown>[] = [];
 	const runtime = await harness([
@@ -165,7 +164,7 @@ test("Pi search returns records without parsing display text and preserves limit
 		assert.equal((await runtime.call("(await (git/status))")).isError, true);
 		assert.deepEqual(
 			DOMAINS.map((d) => d.id),
-			["jj", "guix", "make", "search", "fs", "sys", "repo"],
+			["jj", "guix", "make", "search", "fs", "sys"],
 		);
 	} finally {
 		runtime.close();
@@ -266,7 +265,7 @@ test("semantic capabilities obey blocking, redaction, schemas, and persistent he
 	}
 });
 
-test("Make and repository actions normalize targets and reject use outside this checkout", async () => {
+test("Make actions run and list targets", async () => {
 	const runtime = await harness();
 	try {
 		writeFileSync(
@@ -278,14 +277,6 @@ test("Make and repository actions normalize targets and reject use outside this 
 		assert.equal(build.stdout, "hello semantic");
 		const targets = await data(runtime, "(await (make/targets))");
 		assert.deepEqual(targets.items, ["hello", "other"]);
-		assert.equal((await runtime.call("(await (repo/pi-sci-test {:dry_run true}))")).isError, true);
-		const r = await data(
-			runtime,
-			`(await (repo/pi-sci-test {:dry_run true :cwd ${JSON.stringify(root)}}))`,
-		);
-		assert.equal(r.ok, true);
-		assert.equal(r.target, "pi-sci-test");
-		assert.match(r.stdout, /verify\.bb/);
 	} finally {
 		runtime.close();
 	}

@@ -2,7 +2,7 @@
 
 ## Contract and organizing shape
 
-The public interface expresses domain operations and returns data SCI can transform. Examples are `jj/log` with revisions and limits, `search/text` with queries and paths, `fs/read` with line bounds, and verified `repo` actions. `Operation` in `src/operations.ts` owns input schema, handler, positional shorthand, scalar selection, and mutation metadata. Domain registries group operations. Schemas, bindings, and descriptions derive from those records.
+The public interface expresses domain operations and returns data SCI can transform. Examples are `jj/log` with revisions and limits, `search/text` with queries and paths, and `fs/read` with line bounds. `Operation` in `src/operations.ts` owns input schema, handler, positional shorthand, scalar selection, and mutation metadata. Domain registries group operations. Schemas, bindings, and descriptions derive from those records.
 
 One registered Pi tool per domain dispatches a validated `operation`. Every public effect enters Pi's normal tool pipeline before the host handler. There is no model-visible generic executable selector, git namespace, rg namespace, or hidden SCI host executor. Fixed-program raw fallbacks remain lower priority for operations not yet modeled. Bash is the existing exceptional interface.
 

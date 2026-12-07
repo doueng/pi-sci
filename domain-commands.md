@@ -7,13 +7,12 @@ SCI constructs arguments, transforms data, and controls execution. Registered Pi
   (text {:commits (mapv #(select-keys % [:change-id :description]) items)
          :truncated truncated}))
 
-(await (jj/diff {:from "@-" :to "@" :paths ["desktop/build/pi-sci"]}))
+(await (jj/diff {:from "@-" :to "@" :paths ["src"]}))
 (await (guix/build {:file "package.scm" :load_paths ["modules"]}))
-(await (guix/system-build {:config "desktop/system.scm" :load_paths ["modules"]}))
-(await (make/run "pi-sci-test"))
-(await (repo/pi-sci-test))
-(await (search/text "defsession" {:paths ["desktop/build/pi-sci"] :glob "*.cljs"}))
-(await (search/files {:glob "*.clj" :path "desktop/build/pi-sci"}))
+(await (guix/system-build {:config "system.scm" :load_paths ["modules"]}))
+(await (make/run "test"))
+(await (search/text "defsession" {:paths ["src"] :glob "*.cljs"}))
+(await (search/files {:glob "*.clj" :path "src"}))
 (await (fs/read "file.clj" {:start_line 20 :end_line 50}))
 (await (fs/glob "/gnu/store/*-nss-certs-*/etc/ssl/certs/ca-certificates.crt"))
 (await (sys/which ["ruff" "clang-format"]))
@@ -25,7 +24,7 @@ The codemode description lists one generated signature per callable function, su
 
 `src/commands.ts` gathers domain registries. Each operation owns its input schema, host implementation, positional shorthand, and mutation marker. Tool schemas, SCI bindings, and descriptions derive from those records. One registered Pi tool per domain accepts a discriminated `operation`. Hooks see that operation and all arguments before execution. They can block or redact the result.
 
-There is no hidden host execution API available to submitted SCI code. The Node process backend is private. Aliases exist only when their underlying tool is callable, including explicit CLI allowlists. A CLI allowlist must include `jj`, `guix`, `make`, `repo`, `search`, `fs`, or `sys` when needed. Persistent helpers resolve current capabilities during replay; they retain no permissions or process handles.
+There is no hidden host execution API available to submitted SCI code. The Node process backend is private. Aliases exist only when their underlying tool is callable, including explicit CLI allowlists. A CLI allowlist must include `jj`, `guix`, `make`, `search`, `fs`, or `sys` when needed. Persistent helpers resolve current capabilities during replay; they retain no permissions or process handles.
 
 Read-only operation markers describe intent, not a sandbox. JJ reads can snapshot working-copy changes. Make evaluates project code. Guix and user configuration can invoke external programs. Irreversible mutations still require operator permission. No automatic retries occur after external effects.
 
@@ -102,8 +101,6 @@ Search and filesystem operations accept `:cwd` and `:timeout_ms`. They reject me
 
 `make/run` takes a target string, vector, or map with `:targets`. Options include `:file`, `:jobs`, `:variables`, and lower-level `:args`. `make/dry-run` accepts targets/file. `make/targets` reads the Make database with built-in rules disabled and returns explicit target names. Evaluation can execute Makefile shell expressions even when recipes are not run. Version returns textual output.
 
-`repo/check`, `repo/system-build`, `repo/home-build`, `repo/pi-sci-build`, and `repo/pi-sci-test` select verified targets in this Guix checkout. They reject unrelated working directories, validate the checkout marker, and execute at its root. `:dry_run` supports inspection. No ambiguous generic build/test action, stow, activation, or pull action is exposed.
-
 ## Command results and lifecycle
 
 Command actions include `:ok`, `:exit_code`, `:signal`, `:stderr`, `:timed_out`, `:truncated`, `:full_output_path`, and `:duration_ms`. Textual results also contain `:stdout`. Named normalized reads omit raw stdout. Nonzero exits and deadlines return data for actions; spawn failures and aborts reject. Reads that cannot normalize complete machine output reject.
@@ -113,7 +110,7 @@ Command actions include `:ok`, `:exit_code`, `:signal`, `:stderr`, `:timed_out`,
 `result/check` checks command exit metadata and returns the result or throws. `result/stdout!` also requires a stdout string. Use structured fields for reads. Neither helper certifies completeness; inspect `:truncated` and build `:outputs_complete`. `result/check` returns its input. As the final non-nil expression, it prints the whole result. Check first, then print a bounded summary.
 
 ```clojure
-(let [r (await (repo/pi-sci-test))]
+(let [r (await (make/run "test"))]
 	(result/check r)
 	(text (select-keys r [:ok :exit_code :truncated])))
 ```
@@ -126,7 +123,7 @@ Command options accept `:cwd`, `:env`, and `:timeout_ms`. Arguments remain separ
 (defsession ^:async changed-sci-files []
   (let [{:keys [items truncated]} (await (jj/files-changed))]
     (when truncated (throw (ex-info "Changed-file query was incomplete" {})))
-    (filterv #(str/starts-with? % "desktop/build/pi-sci/") items)))
+    (filterv #(str/starts-with? % "src/") items)))
 
 (await (session/changed-sci-files))
 ```

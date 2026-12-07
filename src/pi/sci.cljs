@@ -108,7 +108,7 @@
       (str "\n" gutter (subs text start (min (count text) (+ start 160)))
            "\n" (apply str (repeat (+ (count gutter) (- column 1 start)) " ")) "^ " label))))
 
-(def dotted-alias #"(?:^|[\s(\[{'@])(tools|catalog|models|json|str|set|fs|search|jj|guix|make|repo|sys|result|session)\.([A-Za-z][\w?!*-]*)")
+(def dotted-alias #"(?:^|[\s(\[{'@])(tools|catalog|models|json|str|set|fs|search|jj|guix|make|sys|result|session)\.([A-Za-z][\w?!*-]*)")
 
 (defn dotted-hint [[_ alias n]]
   (str "Use " alias "/" n "; Clojure namespaces use a slash, not a dot."))

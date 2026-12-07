@@ -53,11 +53,9 @@ for (const [name, source, legacyLanguage, rejected] of [
 	test(`the installed Pi binary ${rejected ? "rejects" : "executes"} ${name} through its real worker`, () => {
 		const cwd = mkdtempSync(join(tmpdir(), "pi-sci-cli-"));
 		try {
-			const entrypoint = fileURLToPath(
-				new URL("../../../pi/agent/extensions/sci-codemode/index.ts", import.meta.url),
-			);
+			const entrypoint = fileURLToPath(new URL("../extension/index.ts", import.meta.url));
 			const settings = JSON.parse(
-				readFileSync(new URL("../../../pi/agent/settings.json", import.meta.url), "utf8"),
+				readFileSync(new URL("../settings.example.json", import.meta.url), "utf8"),
 			);
 			if (legacyLanguage !== undefined) settings.codemode.language = legacyLanguage;
 			writeFileSync(join(cwd, "settings.json"), JSON.stringify(settings));
@@ -88,7 +86,7 @@ for (const [name, source, legacyLanguage, rejected] of [
 					name === "domain commands" ||
 					name === "semantic capabilities" ||
 					name === "structured reads"
-						? "read,bash,edit,write,codemode,jj,guix,make,search,fs,repo"
+						? "read,bash,edit,write,codemode,jj,guix,make,search,fs"
 						: "read,bash,edit,write,codemode",
 					"--provider",
 					"sci-fixture",

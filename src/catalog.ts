@@ -5,7 +5,7 @@ import { DOMAINS } from "./commands.ts";
 import { signatures } from "./operations.ts";
 
 const STEERING: Record<string, string> = {
-	bash: "Shell escape hatch. Prefer semantic jj, guix, repo, make, fs, sys, and search SCI functions. Use Pi-backed search rather than an rg process. Keep ordinary data analysis in SCI; do not generate temporary interpreter programs.",
+	bash: "Shell escape hatch. Prefer semantic jj, guix, make, fs, sys, and search SCI functions. Use Pi-backed search rather than an rg process. Keep ordinary data analysis in SCI; do not generate temporary interpreter programs.",
 	read: "Display-limited text for humans. Prefer fs/read, which returns :text, line metadata, :next_line, and image blocks.",
 };
 
@@ -102,13 +102,13 @@ function summary(entry: Capability) {
 	return `${entry.symbol}: ${sentence}`;
 }
 
-const README = fileURLToPath(new URL("../README.md", import.meta.url));
+const README = fileURLToPath(new URL("../REFERENCE.md", import.meta.url));
 
 // Claude Code cuts MCP tool descriptions at 2048 characters.
 export const DESCRIPTION_HEAD = 2048;
 const HEAD_DOMAINS = ["fs", "search", "sys", "jj"];
 const CORE_TOOLS = ["edit", "write", "bash", "read", "vent"];
-const DOMAIN_ORDER = [...HEAD_DOMAINS, "make", "repo", "guix"];
+const DOMAIN_ORDER = [...HEAD_DOMAINS, "make", "guix"];
 const RARE = /^\([a-z-]+\/(version|describe)\)/;
 
 export const SCI_BASICS = `Run restricted Clojure with SCI inside Pi's QuickJS sandbox.

@@ -1,0 +1,7 @@
+{
+	"defaultTools": ["+codemode"],
+	"extensions": ["-builtin:codemode"],
+	"codemode": {
+		"mode": "only"
+	}
+}

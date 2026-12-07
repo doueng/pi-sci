@@ -1,6 +1,3 @@
-import { access, readFile } from "node:fs/promises";
-import { dirname, isAbsolute, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { Type } from "typebox";
 import {
 	collection,
@@ -215,7 +212,7 @@ export const makeDomain: Domain = {
 	id: "make",
 	namespace: "pi.make",
 	alias: "make",
-	description: "Make targets and noninteractive builds. Prefer repo actions for this repository.",
+	description: "Make targets and noninteractive builds.",
 	operations: {
 		run: operation(
 			Type.Object({
@@ -291,63 +288,4 @@ export const makeDomain: Domain = {
 		}),
 		version: operation(Type.Object({}), async (a, e) => command("make", ["--version"], a, e)),
 	},
-};
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
-const actions = {
-	check: "check",
-	"system-build": "build",
-	"home-build": "home-build",
-	"pi-sci-build": "pi-sci",
-	"pi-sci-test": "pi-sci-test",
-};
-async function repoRoot(a: Options, e: Execution) {
-	const cwd = resolve(e.ctx.cwd, a.cwd ?? ".");
-	const sub = relative(root, cwd);
-	if (sub.startsWith("..") || isAbsolute(sub))
-		throw new Error("Repo capabilities require this Guix checkout");
-	const pkg = JSON.parse(
-		await readFile(resolve(root, "desktop/build/pi-sci/package.json"), "utf8"),
-	);
-	if (pkg.name !== "pi-sci-codemode") throw new Error("Repository identity mismatch");
-	await access(resolve(root, "Makefile"));
-	return root;
-}
-export const repoDomain: Domain = {
-	id: "repo",
-	namespace: "pi.repo",
-	alias: "repo",
-	description:
-		"Explicit actions for this Guix checkout. No activation, stow, pull, or ambiguous build action.",
-	operations: Object.fromEntries(
-		Object.entries(actions).map(([name, target]) => [
-			name,
-			operation(
-				Type.Object({
-					dry_run: optional(Type.Boolean()),
-					jobs: optional(Type.Integer({ minimum: 1, maximum: 256 })),
-				}),
-				async (a, e) => {
-					const cwd = await repoRoot(a, e);
-					return {
-						...(await command(
-							"make",
-							[
-								"--no-print-directory",
-								...(a.dry_run ? ["--dry-run"] : []),
-								...(a.jobs ? [`-j${a.jobs}`] : []),
-								"--",
-								target,
-							],
-							{ ...a, cwd },
-							e,
-						)),
-						action: name,
-						target,
-					};
-				},
-				undefined,
-				true,
-			),
-		]),
-	),
 };

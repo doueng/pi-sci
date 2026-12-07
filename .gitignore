@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.cpcache/
+# Your own notes and settings; never published.
+local/

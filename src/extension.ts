@@ -69,7 +69,7 @@ export default function sciCodemode(pi: ExtensionAPI) {
 				description: `${SCI_BASICS}\n${SCI_INTRO}`,
 				promptSnippet: "Run Clojure that calls other tools",
 				promptGuidelines: [
-					"Run programs on the host; write programs in SCI. Keep parsing, filtering, grouping, sorting, aggregation, and orchestration in Clojure. Prefer semantic jj, guix, repo, make, fs, sys, and search namespaces over bash. Search uses Pi's search implementation; do not expose or invoke rg as a process capability. Bash is an escape hatch for genuine shell semantics. Do not generate temporary interpreter programs for ordinary data analysis.",
+					"Run programs on the host; write programs in SCI. Keep parsing, filtering, grouping, sorting, aggregation, and orchestration in Clojure. Prefer semantic jj, guix, make, fs, sys, and search namespaces over bash. Search uses Pi's search implementation; do not expose or invoke rg as a process capability. Bash is an escape hatch for genuine shell semantics. Do not generate temporary interpreter programs for ordinary data analysis.",
 					"Collect independent effects first, await them together with all or all-settled, then reduce their results in SCI. Await every tool and model call.",
 					"Persist reusable helpers with top-level (defsession ^:async name [args] ...), or literal constants with (defsession name value). Use session/name on later calls. Ordinary def is temporary. Inspect with (session/definitions), (session/source 'name), and (session/forget 'name).",
 				],

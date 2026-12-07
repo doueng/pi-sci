@@ -14,10 +14,7 @@ test("the actual Pi TUI renders the SCI call and output", () => {
 			JSON.stringify({ codemode: { mode: "only" }, tuiMode: "regular" }),
 		);
 		const extension = join(cwd, "extension.ts");
-		symlinkSync(
-			fileURLToPath(new URL("../../../pi/agent/extensions/sci-codemode/index.ts", import.meta.url)),
-			extension,
-		);
+		symlinkSync(fileURLToPath(new URL("../extension/index.ts", import.meta.url)), extension);
 		const result = spawnSync(
 			"python3",
 			[

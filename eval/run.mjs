@@ -10,9 +10,8 @@ import { fileURLToPath } from "node:url";
 import { readEvents, summarize } from "./metrics.mjs";
 import { TASKS } from "./registry.mjs";
 
-const desktop = fileURLToPath(new URL("../../../", import.meta.url));
-const SCI = join(desktop, "pi/agent/extensions/sci-codemode/index.ts");
-const GUIDANCE = join(desktop, "pi/agent/AGENTS.md");
+const SCI = fileURLToPath(new URL("../extension/index.ts", import.meta.url));
+const GUIDANCE = fileURLToPath(new URL("../guidance.md", import.meta.url));
 const packages = join(homedir(), ".pi/agent/npm/node_modules");
 
 const PROVIDERS = {
@@ -28,7 +27,7 @@ function withoutParseRule() {
 	const text = readFileSync(GUIDANCE, "utf8");
 	if (!text.includes(PARSE_RULE))
 		throw new Error(
-			"AGENTS.md no longer contains the parse rule; update PARSE_RULE in eval/run.mjs",
+			"guidance.md no longer contains the parse rule; update PARSE_RULE in eval/run.mjs",
 		);
 	const path = join(homedir(), ".cache/pi-sci-eval/AGENTS-without-parse-rule.md");
 	mkdirSync(dirname(path), { recursive: true });

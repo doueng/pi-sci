@@ -33,9 +33,12 @@ export function compileSciSource(
 	try {
 		bundle = readFileSync(new URL("../dist/sci.js", import.meta.url), "utf8");
 	} catch (error) {
-		throw new Error("SCI bundle could not be loaded. Run make build NAME=pi-sci, then reload Pi.", {
-			cause: error,
-		});
+		throw new Error(
+			"SCI bundle could not be loaded. Run ./build.bb in the pi-sci checkout, then reload Pi.",
+			{
+				cause: error,
+			},
+		);
 	}
 	const options = parsed.options;
 	const directive =

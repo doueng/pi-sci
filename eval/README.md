@@ -4,7 +4,7 @@ These scripts run the same goal-only tasks through real `pi` processes under sev
 
 ## Run an evaluation
 
-From `desktop/build/pi-sci`:
+From the repository root, after `./build.bb`:
 
 ```sh
 node eval/check-tasks.mjs
@@ -37,7 +37,7 @@ When a prompt ends on a rate-limit error after Pi's own retries, `run.mjs` waits
 | `--model` | required | Pi model pattern, the same for every profile |
 | `--thinking` | `medium` | Thinking level |
 | `--profiles` | `vanilla,sci,hybrid` | Comma-separated profile IDs |
-| `--suite` | all | Comma-separated suites: `base`, `scale`, `session`, `repo` |
+| `--suite` | all | Comma-separated suites: `base`, `scale`, `session` |
 | `--tasks` | all | Comma-separated task IDs |
 | `--attempts` | `1` | Trials per task and profile |
 | `--jobs` | `3` | Concurrent `pi` processes |
@@ -52,11 +52,11 @@ When a prompt ends on a rate-limit error after Pi's own retries, `run.mjs` waits
 | --- | --- | --- |
 | `vanilla` | `read`, `bash`, `edit`, `write` | none |
 | `sci-bare` | `codemode` only (`codemode.mode: only`) | none |
-| `sci` | `codemode` only | `desktop/pi/agent/AGENTS.md` |
-| `sci-nopy` | `codemode` only | `AGENTS.md` without the rule against generating Python or shell programs for data work |
+| `sci` | `codemode` only | `guidance.md` |
+| `sci-nopy` | `codemode` only | `guidance.md` without the rule against generating Python or shell programs for data work |
 | `hybrid` | `codemode` plus the plain tools (`codemode.mode: on`) | none |
 
-Every profile runs with `--no-extensions --no-context-files --no-skills` and a fresh agent directory that links only `auth.json` and the model files. Personal extensions, skills, and the repository `AGENTS.md` don't leak into any profile. `sci-nopy` fails at startup if `AGENTS.md` no longer contains the exact rule it removes.
+Every profile runs with `--no-extensions --no-context-files --no-skills` and a fresh agent directory that links only `auth.json` and the model files. Personal extensions, skills, and the repository `AGENTS.md` don't leak into any profile. `sci-nopy` fails at startup if `guidance.md` no longer contains the exact rule it removes.
 
 ## What a trial records
 
@@ -80,14 +80,13 @@ Each trial writes `trials/<task>__a<attempt>__<profile>/` with the workspace, `e
 | `base` | `tasks.mjs` | 13 tasks: small file, search, and edit work, plus `session-reuse` (2 prompts), `fanout-checks`, `fanout-services`, and `guix-build` |
 | `scale` | `tasks-scale.mjs` | The same three tasks at three sizes: 4, 16, and 48 slow checks; 20, 200, and 1000 JSON files to join; and a 10k, 100k, and 500k line log to aggregate |
 | `session` | `tasks-session.mjs` | `monthly-reports` (12 prompts that repeat one CSV report) and `ops-day` (13 dependent prompts over logs, configs, code, and tests) |
-| `repo` | `tasks-repo.mjs` | 3 questions and 2 edits on a snapshot of this repository, modeled on prompts from real sessions |
 
 A task with `prompts` continues one session with `--continue`. Each later prompt appends to the same `events.jsonl`.
 
-The repo suite extracts commit `b7fd83a5` with `git archive`, and `guix repl` computes its answer keys. Its Makefile points `GUIX` and `sudo` at stubs, so a trial that runs `make update` cannot pull or reconfigure the host.
+RESULTS.md also reports a `repo` suite: questions and edits on a snapshot of the author's private Guix configuration. Its task file is not published.
 
 ## Limits
 
-- `guix-build` and the repo suite need a working Guix daemon.
+- `guix-build` needs a working Guix daemon.
 - Codemode has no CSV parser, and no way to scan a large file inside the sandbox. Tasks that need either reward a profile that may call Python or a shell pipeline through `bash`.
 - `run.mjs` keeps every workspace. The 500k-line log task writes 37 MB per trial.
