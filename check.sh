@@ -9,6 +9,10 @@ repo=$PWD
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
+echo '== snabb only (snabb-only: no Python, no bb)'
+# snabb-only comes from ~/guix (desktop/bin); elsewhere this step is skipped.
+if command -v snabb-only >/dev/null; then snabb-only; else echo 'SKIPPED: no snabb-only on PATH'; fi
+
 echo '== build'
 npm ci --ignore-scripts --no-audit --no-fund >/dev/null
 ./build.bb

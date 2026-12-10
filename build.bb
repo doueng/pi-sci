@@ -1,4 +1,4 @@
-#!/usr/bin/env bb
+#!/usr/bin/env snabb
 (require '[babashka.fs :as fs] '[babashka.process :as p])
 (let [here (str (fs/parent (fs/absolutize *file*)))
       run #(apply p/shell {:dir here} %&)]

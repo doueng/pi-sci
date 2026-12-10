@@ -16,9 +16,9 @@ test("the actual Pi TUI renders the SCI call and output", () => {
 		const extension = join(cwd, "extension.ts");
 		symlinkSync(fileURLToPath(new URL("../extension/index.ts", import.meta.url)), extension);
 		const result = spawnSync(
-			"python3",
+			"snabb",
 			[
-				fileURLToPath(new URL("./tui.py", import.meta.url)),
+				fileURLToPath(new URL("./tui.clj", import.meta.url)),
 				process.env.PI_SCI_TEST_BINARY ?? "pi",
 				"--offline",
 				"--no-extensions",
